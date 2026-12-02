@@ -17,6 +17,8 @@ This repository is an import of [mattpocock/skills](https://github.com/mattpococ
 7. Bump `version` in `.claude-plugin/plugin.json` and `package.json`, so installed copies update.
 8. Open a PR, merge it, and record the upstream commit you merged up to below.
 
+Upstream's `release.yml`, `needs-info.yml` and `triage-label.yml` workflows are disabled in this repo's GitHub settings (2026-12-02), not deleted, so syncs stay clean. Release would bump versions for upstream's changesets; the other two serve Matt's issue process. Only `check.yml` runs.
+
 Last synced: upstream `fe3b143` (after v1.3.2), 2026-12-02.
 
 ## Rename map
