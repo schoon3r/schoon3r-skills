@@ -28,10 +28,10 @@ When a ticket's gates pass at its tip:
 
 ### Finish
 
-A fresh session, never the one that wrote the code:
+A fresh session, never the one that wrote the code. A `start` run hands it a prompt; a small fix starts it by hand.
 
-1. Review the whole branch against `main`: `/schoon3r:review main` with the spec as its spec, plus a cold reviewer that reads the spec and the PR diff and hunts correctness bugs. Every subagent runs on `<model>`.
-2. Fix what the reviews find, and run the full gate.
+1. Unless the hand-off prompt says the whole-branch review is complete at the current tip (`git rev-parse HEAD`), review the whole branch against `main`: `/schoon3r:review main` with the spec as its spec, plus a cold reviewer that reads the spec and the PR diff and hunts correctness bugs. Every subagent runs on `<model>`.
+2. Fix what any review in step 1 finds, and run the full gate.
 3. Mark the PR ready. When CI passes and `<reviewer>` approves, merge with `<merge command>`.
 4. Deploy from `main`: `<automatic on merge | deploy command>`, then check it is live.
 

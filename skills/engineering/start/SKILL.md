@@ -1,12 +1,12 @@
 ---
 name: start
-description: "One run from an idea to implemented tickets: grill, spec, tickets, a sequencing plan you approve once, then each ticket built, reviewed, fixed and closed, one at a time."
+description: "One run from an idea to implemented tickets: grill, spec, tickets, a sequencing plan you approve once, then each ticket built, reviewed, fixed and closed, one at a time, and the whole branch reviewed."
 disable-model-invocation: true
 ---
 
 # Start
 
-A **run** takes an idea to every ticket of its spec implemented, reviewed and closed, and ends by writing the prompt for the session that finishes the work. You are the **orchestrator**: you talk to the owner during the thinking phase, then drive fresh subagents through the tickets. A subagent cannot start subagents, so every implementer, reviewer and fixer is started by you. You stay in the main checkout on the work branch throughout; run anything inside a ticket's worktree as `(cd <worktree> && <command>)` or `git -C <worktree> ...`.
+A **run** takes an idea to every ticket of its spec implemented, reviewed and closed, reviews the whole branch, and ends by writing the prompt for the session where the owner finishes the work. You are the **orchestrator**: you talk to the owner during the thinking phase, then drive fresh subagents through the tickets. A subagent cannot start subagents, so every implementer, reviewer and fixer is started by you. You stay in the main checkout on the work branch throughout; run anything inside a ticket's worktree as `(cd <worktree> && <command>)` or `git -C <worktree> ...`.
 
 The argument is an idea, an issue reference, or a spec reference. A spec reference resumes a run: do step 1, then read the spec issue, its tickets and its comments, and jump to the first step not yet done.
 
@@ -15,7 +15,8 @@ The argument is an idea, an issue reference, or a spec reference. A spec referen
 | No tickets | Step 3, part 2 (tickets) |
 | Tickets, no approved plan comment | Step 4 (plan) |
 | An approved plan, open tickets | Step 5, at the first open ticket in plan order, classified as below |
-| Every ticket closed, no hand-off comment | Step 6 (hand off) |
+| Every ticket closed, no whole-branch review comment | Step 6 (whole-branch review), after removing any leftover whole-branch worktree and its branch |
+| A whole-branch review comment, no hand-off comment | Step 7 (hand off) |
 
 Classify a resumed open ticket before building it:
 
@@ -89,6 +90,19 @@ The dev stack is shared, so only one ticket is in flight. For each open ticket, 
 
 Done when every ticket in the plan is closed with a closing comment naming its commit.
 
-### 6. Hand off
+### 6. Review the whole branch
 
-Write the next session's prompt with the template in [HANDOFF.md](HANDOFF.md), post it as a comment on the spec issue, and give it to the owner. That session follows the **Finish** heading. It reviews the whole branch and finishes the work, because the session that wrote the code never signs it off. Done when the prompt is posted and shown to the owner.
+Each ticket was reviewed alone; this step reviews what the tickets add up to, so the owner's session starts from a reviewed branch. The fixed point is the branch the work merges into: the one **Landing** opens the draft PR into.
+
+1. **Review.** Record the work branch tip as the reviewed SHA. Start both reviews in one message, per the whole-branch section of [REVIEW.md](REVIEW.md).
+2. **Fix.** When either returned `ISSUES`, run `git worktree add <repo>/.worktrees/whole-branch -b review/<spec>-whole-branch <reviewed-sha>`, run the worktree setup command inside it, and start one fresh fixer per REVIEW.md. When both returned `PASS`, go straight to 6.4.
+3. **Prove and land.** Run the full gate yourself at the fixer's tip. If it is red, start one more fresh fixer with the gate output. Green: fast-forward the work branch to the fixer's commit and push it, as **Landing** does for a ticket, then remove the worktree and delete its branch. Still red: leave the worktree and branch in place and go on; the hand-off names them under **Attention**, and the finishing session takes over from there.
+4. **Record.** Post the whole-branch review comment on the spec issue, using the template in [HANDOFF.md](HANDOFF.md).
+
+The review is **complete** when both reviews returned and the full gate is green at the work branch tip after any fixes landed. Only a complete review lets the finishing session skip its own.
+
+Done when the comment is posted, naming the tip the review completed at, or why it is not complete.
+
+### 7. Hand off
+
+Write the next session's prompt with the template in [HANDOFF.md](HANDOFF.md), post it as a comment on the spec issue, and give it to the owner. That session follows the **Finish** heading: the owner confirms what **Attention** lists, then deploys, smoke-tests and merges as the repo's workflow says. It is a fresh session so the owner's part runs in a clean context rather than at the end of this one. Done when the prompt is posted and shown to the owner.

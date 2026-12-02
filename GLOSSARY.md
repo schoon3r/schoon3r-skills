@@ -38,7 +38,7 @@ _Avoid_: template, profile
 ### Runs
 
 **Run**:
-One pass of `start`, from an idea to every ticket of its spec implemented, reviewed and closed. It ends with the prompt for the session that reviews the whole branch and finishes the work.
+One pass of `start`, from an idea to every ticket of its spec implemented, reviewed and closed. It then reviews the whole branch, and ends with the prompt for the session where the owner finishes the work.
 _Avoid_: pipeline, autopilot
 
 **Sequencing plan**:

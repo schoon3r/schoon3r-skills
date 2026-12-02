@@ -13,7 +13,7 @@
 
 Matt Pocock's engineering skills, as one Claude Code plugin named `schoon3r`, with three changes:
 
-1. **`/schoon3r:start`**, a new orchestrator. One run takes an idea through grilling, a spec and tickets, a sequencing plan you approve once, and then every ticket built test-first, reviewed three ways, fixed and closed by fresh subagents, one at a time. It pauses only for irreversible steps, and ends by writing the prompt for the session that reviews the whole branch and ships it.
+1. **`/schoon3r:start`**, a new orchestrator. One run takes an idea through grilling, a spec and tickets, a sequencing plan you approve once, and then every ticket built test-first, reviewed three ways, fixed and closed by fresh subagents, one at a time, then the whole branch reviewed and fixed the same way. It pauses only for irreversible steps, and ends by writing the prompt for the session where you smoke-test and ship it.
 2. **`/schoon3r:setup` does more.** Every repo gets a seeded `GLOSSARY.md`, a `CODING_STANDARDS.md`, and a development workflow from one of three presets: `solo`, `team` or `github-flow`.
 3. **Five skills are renamed**, and the skill calls inside skill text are namespaced (`schoon3r:tdd`), so a built-in or another plugin never captures them. See [`UPSTREAM.md`](UPSTREAM.md) for the full map.
 
@@ -51,7 +51,7 @@ Then, once per repo, run `/schoon3r:setup`.
 
 | Skill | What it does |
 |---|---|
-| `start` | One run from an idea to implemented, reviewed, closed tickets |
+| `start` | One run from an idea to implemented, reviewed, closed tickets and a reviewed branch |
 | `setup` | Configure a repo: tracker, labels, glossary, coding standards, workflow preset |
 | `ask` | Which skill or flow fits your situation |
 | `grill-with-docs` | A relentless interview that also writes the glossary and decision records |

@@ -1,6 +1,6 @@
 {
   "name": "schoon3r",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "schoon3r's agent skills: Matt Pocock's engineering skills, renamed and extended with `start`, an orchestrator that takes an idea to implemented, reviewed tickets. Borrows from Lauren Tan's pstack.",
   "author": {
     "name": "schoon3r",

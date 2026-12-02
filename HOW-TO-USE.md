@@ -38,7 +38,8 @@ One **run** takes an idea to every ticket implemented, reviewed and closed. You 
 | 3. Spec and tickets | Publishes the spec, then the tickets with blocking links, in the same context window | `schoon3r:spec`, `schoon3r:tickets` | **you confirm** the test seams and the breakdown |
 | 4. Sequencing plan | Orders the tickets and finds **collisions** (two tickets touching the same files, migrations or counts), turning each into a blocking link | none | **you approve, once** |
 | 5. Build, per ticket, one at a time | Implementer subagent builds it test-first in its own worktree → three reviews (Standards, Spec, adversarial) → fixer subagent → the agent re-runs the gates itself → lands it and closes the ticket with a log of every choice made | implementer: `schoon3r:tdd`; reviews: `schoon3r:review` plus an adversarial subagent | the agent |
-| 6. Hand off | Writes the prompt for the finishing session and posts it on the spec issue | none | the agent |
+| 6. Whole-branch review | Fresh reviewers check what the tickets add up to (Standards, Spec, correctness) → fixer subagent → the agent re-runs the gates itself → lands the fixes and posts the results on the spec issue | `schoon3r:review` plus a correctness subagent | the agent |
+| 7. Hand off | Writes the prompt for the finishing session and posts it on the spec issue | none | the agent |
 
 After the plan is approved, every choice the agent makes is a **default**: it takes its own recommendation and logs it in the ticket's closing comment. A default that departs from the spec is flagged for you to confirm in the finishing session.
 
@@ -50,26 +51,28 @@ A run can stop at any of these points. To pick up, type `/schoon3r:start #<spec>
 |---|---|---|---|
 | **Setup missing, or a red baseline** | Step 1 found no glossary, standards or workflow section, or the gates already fail before any change | `/schoon3r:setup`, or fix the failing gates (or list them as known under **Gates**), then `/schoon3r:start` again | The whole run from step 1 |
 | **Session ended while grilling** | Nothing is on the tracker yet. Terms and decisions already written are kept | `/schoon3r:start <idea | #issue>` | From step 1; grilling re-reads the glossary and decision records, so settled points go faster |
-| **Spec published, no tickets** | Step 3 stopped halfway | `/schoon3r:start #<spec>` | `schoon3r:tickets`, then steps 4 to 6 |
-| **Tickets published, no plan** | Step 4 not done or not approved | `/schoon3r:start #<spec>` | The plan for your approval, then steps 5 and 6 |
-| **Plan approval** | The run's one designed pause | Approve it in the chat | Steps 5 and 6 with no further questions |
-| **A stop**: deploy, deleting data, force-push, secrets, a message outside the run, or a stop your repo adds | The agent needs you for something irreversible. It comments on the ticket what it needs | Do or approve the thing, then `/schoon3r:start #<spec>` | Step 5 from the open ticket, then step 6 |
-| **A dead end** | A ticket's implementer reported it blocked, or its gates are still red after two fixers. Its branch and worktree are kept | Look at the ticket comment, fix or re-scope it, then `/schoon3r:start #<spec>` | That ticket from its review (5.3), then the remaining tickets and step 6 |
-| **Session ended mid-ticket** | The tracker shows which tickets are closed; the open one may have a worktree | `/schoon3r:start #<spec>` | Gates re-run at the branch tip, then that ticket (from review if its worktree exists), the rest, and step 6 |
-| **All tickets closed, no hand-off** | Step 6 not written | `/schoon3r:start #<spec>` | Step 6 |
+| **Spec published, no tickets** | Step 3 stopped halfway | `/schoon3r:start #<spec>` | `schoon3r:tickets`, then steps 4 to 7 |
+| **Tickets published, no plan** | Step 4 not done or not approved | `/schoon3r:start #<spec>` | The plan for your approval, then steps 5 to 7 |
+| **Plan approval** | The run's one designed pause | Approve it in the chat | Steps 5 to 7 with no further questions |
+| **A stop**: deploy, deleting data, force-push, secrets, a message outside the run, or a stop your repo adds | The agent needs you for something irreversible. It comments on the ticket what it needs | Do or approve the thing, then `/schoon3r:start #<spec>` | Step 5 from the open ticket, then steps 6 and 7 |
+| **A dead end** | A ticket's implementer reported it blocked, or its gates are still red after two fixers. Its branch and worktree are kept | Look at the ticket comment, fix or re-scope it, then `/schoon3r:start #<spec>` | That ticket from its review (5.3), then the remaining tickets and steps 6 and 7 |
+| **Session ended mid-ticket** | The tracker shows which tickets are closed; the open one may have a worktree | `/schoon3r:start #<spec>` | Gates re-run at the branch tip, then that ticket (from review if its worktree exists), the rest, and steps 6 and 7 |
+| **All tickets closed, no hand-off** | Step 6 or 7 not done | `/schoon3r:start #<spec>` | Step 6 from the start if its review comment is missing, then step 7 |
 | **Run finished** | The hand-off prompt is on the spec issue | Open a **fresh session** and paste the prompt | The finishing session, below |
 
 ## The finishing session (paste the hand-off prompt)
 
-Not a skill: a fresh session that follows the **Finish** heading of your repo's workflow. The session that wrote the code never signs it off. What it does depends on the preset:
+Not a skill: a fresh session that follows the **Finish** heading of your repo's workflow. When the hand-off says the whole-branch review is complete at the branch tip, it skips straight past the review; a small fix from `/schoon3r:implement` gets the full review here. What it does depends on the preset:
 
 | Preset | Finish |
 |---|---|
-| `solo` | Whole-branch review (`schoon3r:review` against `main` plus a cold reviewer) → fix → deploy → you smoke-test → merge → cleanup → offer `schoon3r:retro` |
-| `team` | Whole-branch review against `dev` → fix → PR marked ready for the other person → they approve → merge (deploys to the dev environment) |
-| `github-flow` | Whole-branch review against `main` → fix → PR ready → CI and approval → merge → deploy from `main` |
+| `solo` | Whole-branch review, unless already complete (`schoon3r:review` against `main` plus a cold reviewer) → fix → deploy → you smoke-test → merge → cleanup → offer `schoon3r:retro` |
+| `team` | Whole-branch review against `dev`, unless already complete → fix → PR marked ready for the other person → they approve → merge (deploys to the dev environment) |
+| `github-flow` | Whole-branch review against `main`, unless already complete → fix → PR ready → CI and approval → merge → deploy from `main` |
 
-It starts by asking you to confirm any defaults that departed from the spec.
+It starts by asking you to confirm any defaults that departed from the spec and any findings the fixers skipped.
+
+Repos set up before plugin 0.2.0 have the old **Finish** wording, which reviews the whole branch every time. That is harmless. To stop the double review, copy step 1 of your preset's **Finish** heading (`skills/engineering/setup/workflow-<preset>.md`) into the repo's agent instructions.
 
 ---
 

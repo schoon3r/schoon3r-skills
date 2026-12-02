@@ -35,10 +35,10 @@ When a ticket's gates pass at its tip:
 
 ### Finish
 
-A fresh session, never the one that wrote the code:
+A fresh session, never the one that wrote the code. A `start` run hands it a prompt; a small fix starts it by hand.
 
-1. Review the whole branch against `dev`: `/schoon3r:review dev` with the spec as its spec, plus a cold reviewer that reads the spec and the PR diff and hunts correctness bugs. Every subagent runs on `<model>`.
-2. Fix what the reviews find, run the full gate, and paste its summary in the PR.
+1. Unless the hand-off prompt says the whole-branch review is complete at the current tip (`git rev-parse HEAD`), review the whole branch against `dev`: `/schoon3r:review dev` with the spec as its spec, plus a cold reviewer that reads the spec and the PR diff and hunts correctness bugs. Every subagent runs on `<model>`.
+2. Fix what any review in step 1 finds, run the full gate, and paste its summary in the PR.
 3. Mark the PR ready and ask `<the other person>` to review. A push after their approval needs a new approval.
 4. When CI has passed and they have approved, merge with `<merge command, e.g. gh pr merge --merge --delete-branch>`. The merge deploys `dev` to `<dev environment>` by itself: check that run passed.
 5. A **release** is a PR from `dev` into `main`, approved like any other and merged with a merge commit, then `main` is tagged `vX.Y.Z`.
