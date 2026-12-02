@@ -1,21 +1,21 @@
 {
-  "name": "mattpocock",
+  "name": "schoon3r",
   "owner": {
-    "name": "Matt Pocock",
-    "url": "https://www.aihero.dev"
+    "name": "schoon3r",
+    "url": "https://github.com/schoon3r"
   },
-  "description": "Matt Pocock's skills for real engineering, as an installable Claude Code plugin.",
+  "description": "schoon3r's skills plugin, built on Matt Pocock's skills and Lauren Tan's pstack.",
   "plugins": [
     {
-      "name": "mattpocock-skills",
+      "name": "schoon3r",
       "source": "./",
-      "description": "Matt Pocock's agent skills for real engineering (grilling, spec/ticket flows, TDD, code review, domain modelling and more).",
+      "description": "Matt Pocock's engineering skills, renamed, plus `start`: one run from an idea to implemented, reviewed tickets.",
       "category": "engineering",
       "keywords": [
         "engineering",
         "skills",
         "tdd",
-        "code-review",
+        "review",
         "grilling"
       ]
     }

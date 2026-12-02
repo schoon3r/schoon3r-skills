@@ -1,0 +1,5 @@
+interface:
+  display_name: "Start"
+  short_description: "Run an idea through to implemented tickets"
+policy:
+  allow_implicit_invocation: false

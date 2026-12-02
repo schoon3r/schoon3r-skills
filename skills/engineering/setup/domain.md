@@ -6,9 +6,10 @@ How the engineering skills should consume this repo's domain documentation when 
 
 - **`GLOSSARY.md`** at the repo root, or
 - **`GLOSSARY-MAP.md`** at the repo root if it exists: it points at one `GLOSSARY.md` per context. Read each one relevant to the topic.
-- **`docs/adr/`**: read ADRs that touch the area you're about to work in. In multi-context repos, also check `src/<context>/docs/adr/` for context-scoped decisions.
+- **Decision records**: read the ones that touch the area you're about to work in. This repo keeps them in: `<docs/adr/, as numbered ADRs | docs/architecture/, edited in place>`. In multi-context repos, also check `src/<context>/docs/adr/` for context-scoped decisions.
+- **`CODING_STANDARDS.md`**: read before writing or reviewing code.
 
-If any of these files don't exist, **proceed silently**. Don't flag their absence; don't suggest creating them upfront. The `/domain-modeling` skill (reached via `/grill-with-docs` and `/improve-codebase-architecture`) creates them lazily when terms or decisions actually get resolved.
+`GLOSSARY.md` and `CODING_STANDARDS.md` always exist: `/schoon3r:setup` creates them. If one is missing, tell the user to run `/schoon3r:setup`. The decision-record folder is created by the `domain-modeling` skill when the first decision is recorded, so its absence is normal: proceed silently.
 
 ## File structure
 

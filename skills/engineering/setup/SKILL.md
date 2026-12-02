@@ -1,16 +1,19 @@
 ---
-name: setup-matt-pocock-skills
-description: "Configure this repo for the engineering skills: set up its issue tracker, triage label vocabulary, and domain doc layout. Run once before first use of the other engineering skills."
+name: setup
+description: "Configure this repo for the engineering skills: issue tracker, triage labels, domain docs, a seeded glossary, coding standards and a development workflow. Run once before first use of the other engineering skills."
 disable-model-invocation: true
 ---
 
-# Setup Matt Pocock's Skills
+# Setup
 
 Scaffold the per-repo configuration that the engineering skills assume:
 
 - **Issue tracker**: where issues live (GitHub by default; local markdown is also supported out of the box)
 - **Triage labels**: the strings used for the five canonical triage roles
-- **Domain docs**: where `GLOSSARY.md` and ADRs live, and the consumer rules for reading them
+- **Domain docs**: where `GLOSSARY.md` and decision records live, and the consumer rules for reading them
+- **Glossary**: a `GLOSSARY.md` seeded with the repo's core terms. Mandatory.
+- **Coding standards**: a `CODING_STANDARDS.md`. Mandatory.
+- **Development workflow**: a `## Development workflow` section in the agent instructions, filled in from a **workflow preset**. `start` reads its five headings (Branches, Gates, Landing, Finish, Stops) and refuses to run without them.
 
 This is a prompt-driven skill, not a deterministic script. Explore, present what you found, confirm with the user, then write.
 
@@ -23,7 +26,11 @@ Look at the current repo to understand its starting state. Read whatever exists;
 - `git remote -v` and `.git/config`: is this a GitHub repo? Which one?
 - `AGENTS.md` and `CLAUDE.md` at the repo root: does either exist? Is there already an `## Agent skills` section in either?
 - `GLOSSARY.md` and `GLOSSARY-MAP.md` at the repo root, and the legacy `CONTEXT.md` / `CONTEXT-MAP.md`. If a legacy file exists, offer to `git mv` it to its `GLOSSARY` name and rewrite those names in `docs/agents/domain.md`.
-- `docs/adr/` and any `src/*/docs/adr/` directories
+- `docs/adr/` and any `src/*/docs/adr/` directories, or a `docs/architecture/` folder that holds decisions edited in place
+- `CODING_STANDARDS.md`, `CONTRIBUTING.md`, or a coding-guidelines section inside `AGENTS.md` / `CLAUDE.md`
+- An existing workflow section in `AGENTS.md` / `CLAUDE.md` (branches, reviews, deploy), and which of the presets below it is closest to
+- The language and its tooling (`go.mod`, `package.json`, `pyproject.toml`, linter and formatter configs), and the test, typecheck and lint commands the repo actually uses
+- Branch shape: does a `dev` or `develop` branch exist beside `main`? Is there a deploy workflow, and what triggers it?
 - `docs/agents/`: does this skill's prior output already exist?
 - `.scratch/`: a sign that a local-markdown issue tracker convention is already in use
 - Is the `triage` skill installed? (a `triage` skill folder alongside this one, or `triage` in your available skills.) This decides whether Section B runs at all.
@@ -37,7 +44,7 @@ Lead each section with the recommended answer so the user can accept it in a wor
 
 **Section A: Issue tracker.**
 
-> Explainer: The "issue tracker" is where issues live for this repo. Skills like `to-tickets`, `triage`, and `to-spec` read from and write to it. They need to know whether to call `gh issue create`, write a markdown file under `.scratch/`, or follow some other workflow you describe. Pick the place you actually track work for this repo.
+> Explainer: The "issue tracker" is where issues live for this repo. Skills like `tickets`, `triage`, and `spec` read from and write to it. They need to know whether to call `gh issue create`, write a markdown file under `.scratch/`, or follow some other workflow you describe. Pick the place you actually track work for this repo.
 
 Default posture: these skills were designed for GitHub. If a `git remote` points at GitHub, propose that. If a `git remote` points at GitLab (`gitlab.com` or a self-hosted host), propose GitLab. Otherwise (or if the user prefers), offer:
 
@@ -62,12 +69,27 @@ The defaults are the five canonical roles, each label string equal to its name: 
 
 Offer **multi-context** (a root `GLOSSARY-MAP.md` pointing to per-context `GLOSSARY.md` files) only when exploration found monorepo signals. Then confirm which layout they want.
 
+Decision records default to numbered ADRs in `docs/adr/`. When exploration found decisions kept in `docs/architecture/` (edited in place), propose that instead. Record the choice in `docs/agents/domain.md`.
+
+**Section D: Glossary.** Always runs. Call the Skill tool with "schoon3r:domain-modeling" for the glossary format and rules. When `GLOSSARY.md` is missing, read the README, the main modules and the issue tracker's recent issues, and draft 5 to 15 core domain terms in that format, each with an _Avoid_ line where the code or issues use a synonym. Show the draft; the user confirms, renames or drops terms. When `GLOSSARY.md` exists, keep it and offer only terms it lacks. Done when `GLOSSARY.md` exists with at least the confirmed terms.
+
+**Section E: Coding standards.** Always runs. Start from [coding-standards.md](./coding-standards.md). Fill in the language's canonical style guide from what exploration found. When the repo already has standards (a `CODING_STANDARDS.md`, a `CONTRIBUTING.md`, or a guidelines section in `AGENTS.md` / `CLAUDE.md`), merge them with the template, keep every repo rule that conflicts with it, and move a guidelines section into `CODING_STANDARDS.md`, leaving a one-line pointer where it was. Done when `CODING_STANDARDS.md` exists.
+
+**Section F: Development workflow.** Always runs. Offer the three presets, leading with the one exploration matched:
+
+- **`solo`** ([workflow-solo.md](./workflow-solo.md)): one owner, one branch per piece of work, deployed before it merges to `main`.
+- **`team`** ([workflow-team.md](./workflow-team.md)): two or more people, a `dev` branch that deploys itself to a dev environment, peer-approved PRs, releases tagged on `main`.
+- **`github-flow`** ([workflow-github-flow.md](./workflow-github-flow.md)): the most common GitHub convention. `main` is always deployable; short-lived branches reach it through a reviewed PR.
+
+Fill every `<...>` slot from exploration: branch names, gate commands, the dev stack, the deploy. Ask only for what the repo cannot tell you (who approves, what must wait for a person). When the repo already has a workflow section, map it onto the five headings instead, keeping its rules; show the result as a diff against the current section. Done when the section has all five headings and no `<...>` slot is left. Patterns in `{braces}`, such as branch names, stay as written: they describe a shape, not a value.
+
 ### 3. Confirm and edit
 
 Show the user a draft of:
 
 - The `## Agent skills` block to add to whichever of `CLAUDE.md` / `AGENTS.md` is being edited (see step 4 for selection rules)
 - The contents of `docs/agents/issue-tracker.md`, `docs/agents/domain.md`, and `docs/agents/triage-labels.md` (the last only when `triage` is installed)
+- `GLOSSARY.md`, `CODING_STANDARDS.md`, and the `## Development workflow` section (as a diff when one already exists)
 
 Let them edit before writing.
 
@@ -98,8 +120,14 @@ The block:
 
 ### Domain docs
 
-[one-line summary of layout: "single-context" or "multi-context"]. See `docs/agents/domain.md`.
+[one-line summary of layout: "single-context" or "multi-context", and where decisions are recorded]. See `docs/agents/domain.md`.
+
+### Coding standards
+
+`CODING_STANDARDS.md`: read before writing or reviewing code.
 ```
+
+Write the `## Development workflow` section into the same file, above `## Agent skills`, replacing any existing workflow section only after the user approved the diff.
 
 Include the `### Triage labels` sub-block, and write `docs/agents/triage-labels.md`, only when `triage` is installed and Section B ran. When it isn't, both are omitted.
 
@@ -112,9 +140,11 @@ Then write the docs files using the seed templates in this skill folder as a sta
 - [issue-tracker-local.md](./issue-tracker-local.md): local-markdown issue tracker
 - [triage-labels.md](./triage-labels.md): label mapping (only if `triage` is installed)
 - [domain.md](./domain.md): domain doc consumer rules + layout
+- [coding-standards.md](./coding-standards.md): the `CODING_STANDARDS.md` template
+- [workflow-solo.md](./workflow-solo.md), [workflow-team.md](./workflow-team.md), [workflow-github-flow.md](./workflow-github-flow.md): the workflow presets
 
 For "other" issue trackers, write `docs/agents/issue-tracker.md` from scratch using the user's description.
 
 ### 5. Done
 
-Tell the user the setup is complete and which engineering skills will now read from these files. Mention they can edit `docs/agents/*.md` directly later; re-running this skill is only necessary if they want to switch issue trackers or restart from scratch.
+Tell the user the setup is complete and which engineering skills will now read from these files. Mention they can edit `docs/agents/*.md` directly later; re-running this skill is only necessary if they want to switch issue trackers, change workflow preset, or restart from scratch. Point them at `/schoon3r:start` for their next feature.
