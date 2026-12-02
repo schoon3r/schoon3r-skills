@@ -10,7 +10,7 @@ This repository is an import of [mattpocock/skills](https://github.com/mattpococ
 4. Resolve conflicts:
    * **A renamed skill** (see the map): git usually follows the folder rename. When it doesn't, apply upstream's change to the renamed file by hand.
    * **A new upstream skill**: decide whether to ship it. If yes, add it to `.claude-plugin/plugin.json` and the README, and namespace its Skill-tool calls.
-   * **Files we own** (`README.md`, `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, `.claude-plugin/*`, `package.json`): keep ours, then port anything useful.
+   * **Files we own** (`README.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `.claude-plugin/*`, `package.json`): keep ours, then port anything useful.
    * **Files we don't use** (`docs/engineering/*`, `docs/productivity/*`, `.changeset/*`, `CHANGELOG.md`, `agents/openai.yaml`): take upstream's.
 5. Run `scripts/stale-names.sh`. It must print nothing.
 6. Run `claude plugin validate .` (no errors; the root `CLAUDE.md` warning is expected) and `npm run check-frontmatter`.
