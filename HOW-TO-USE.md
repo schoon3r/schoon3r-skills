@@ -4,6 +4,8 @@ This file is only about using the plugin: what to type, what happens, where a ru
 
 Every command is typed in Claude Code. `#N` means an issue number on the repo's tracker.
 
+**In Claude Desktop, type the command in full.** The slash menu may not suggest `/schoon3r:` commands, because the plugin is installed locally rather than synced from claude.ai, but `/schoon3r:start` and the rest run when typed out and sent. A session picks up a newly installed plugin only when it starts, so start a new session after installing or updating, rather than reopening an old one.
+
 ## Before anything else, once per repo: `/schoon3r:setup`
 
 It asks a few questions, one section at a time, and writes:
